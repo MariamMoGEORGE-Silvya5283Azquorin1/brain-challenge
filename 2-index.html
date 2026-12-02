@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رحلة داخل الدماغ – Brain Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#071a3a;--bg2:#0d2b5e;--card:#102f63;--tx:#eef6ff;--mut:#9fb8dc;--cy:#38d6f5;--ok:#2ecc9a;--bad:#ff6b7a;--gold:#ffc857;--line:#cfeaff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#eaf5ff;--bg2:#cfe8fb;--card:#fff;--tx:#071a3a;--mut:#47658f;--line:#071a3a}}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 85% 0,var(--bg2),var(--bg) 60%) fixed;color:var(--tx);font-family:Cairo,'Segoe UI',Tahoma,sans-serif;line-height:1.7;min-height:100vh}
+.wrap{max-width:900px;margin:auto;padding:12px 16px 40px}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.logo{font-weight:800;color:var(--cy);font-size:1.1rem}
+.pts{font-weight:800;color:var(--gold)}
+.bar{height:8px;background:rgba(127,160,210,.28);border-radius:9px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--ok));transition:width .4s}
+.card{background:var(--card);border:1px solid rgba(127,190,255,.25);border-radius:18px;padding:18px;margin-top:12px}
+.c{text-align:center}
+h1{font-size:2.2rem;font-weight:800;margin:.2em 0}h2{font-size:1.25rem;margin:.3em 0 .6em}
+button{font:inherit;cursor:pointer;border:1px solid rgba(127,190,255,.45);background:transparent;color:var(--tx);border-radius:12px;padding:10px 14px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pri{background:var(--cy);color:#041430;border:0;font-weight:800;padding:12px 26px;margin-top:10px}
+.opt{display:block;width:100%;text-align:right;margin:8px 0}
+button:hover:not(:disabled){border-color:var(--cy)}
+button.ok{background:var(--ok);color:#04251a;border-color:var(--ok)}
+button.bad{background:var(--bad);color:#3a0710;border-color:var(--bad)}
+button:disabled{cursor:default}
+.sel{border-color:var(--cy);box-shadow:0 0 0 2px var(--cy)}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:.9rem}
+#tm{color:var(--gold)}
+.fb{padding:8px 12px;border-radius:10px;margin:8px 0;font-size:.95rem}
+.fb.ok{background:rgba(46,204,154,.18);border-right:4px solid var(--ok)}
+.fb.bad{background:rgba(255,107,122,.18);border-right:4px solid var(--bad)}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mt>div{display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center}
+.info{min-height:4.5em;background:rgba(56,214,245,.1);border-radius:12px;padding:10px 14px;margin-top:8px}
+.brain{width:100%;max-width:520px;display:block;margin:auto}
+.brain [data-r]{stroke:var(--line);stroke-width:2;transition:filter .15s}
+.act [data-r]{cursor:pointer}.act [data-r]:hover{filter:brightness(1.3)}
+[data-r=frontal]{fill:#2f80d8}[data-r=parietal]{fill:#22b0d4}[data-r=temporal]{fill:#4466c8}[data-r=occipital]{fill:#68d4ec}[data-r=cerebellum]{fill:#2a9ab0}[data-r=stem]{fill:#5577aa}
+.brain [data-r].rok{stroke:var(--ok);stroke-width:5}.brain [data-r].rbad{stroke:var(--bad);stroke-width:5}
+.sul{fill:none;stroke:rgba(255,255,255,.4);stroke-width:2;pointer-events:none}
+.brain text{font-family:Cairo,sans-serif;font-size:13px;font-weight:600;fill:#041430;text-anchor:middle;pointer-events:none}
+.mk{cursor:pointer}.mk rect{fill:#fff;stroke:var(--cy);stroke-width:2}.mk.ok rect{fill:var(--ok);stroke:var(--ok)}
+.big{font-size:3.5rem}.badge{display:inline-block;background:var(--gold);color:#3b2a00;font-weight:800;border-radius:30px;padding:4px 16px;margin:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.stats div{background:rgba(56,214,245,.12);border-radius:12px;padding:10px}.stats b{display:block;font-size:1.6rem;color:var(--cy)}
+@media(max-width:520px){h1{font-size:1.7rem}.mt{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div class="wrap">
+<div class="top"><span class="logo">🧠 رحلة داخل الدماغ</span><span class="pts" id="pts">⭐ 0</span><button id="mu" aria-label="الصوت">🔊</button></div>
+<div class="bar"><i id="pb"></i></div>
+<main id="main"></main></div>
+<script>
+const $=s=>document.querySelector(s);
+const Z={frontal:[95,75],parietal:[235,60],occipital:[335,88],temporal:[205,165],cerebrum:[125,80],cerebellum:[308,222],stem:[238,252]};
+const N={frontal:'الفص الجبهي',parietal:'الفص الجداري',temporal:'الفص الصدغي',occipital:'الفص القذالي',cerebrum:'المخ',cerebellum:'المخيخ',stem:'جذع الدماغ'};
+const I={frontal:'يقع في مقدمة المخ ويتحكم في التفكير والتخطيط واتخاذ القرار والحركة الإرادية.',parietal:'يقع أعلى المخ خلف الفص الجبهي ويستقبل الإحساس باللمس والألم والحرارة.',temporal:'يقع على جانب المخ ويختص بالسمع وفهم اللغة والذاكرة.',occipital:'يقع في مؤخرة المخ ويعالج المعلومات البصرية (الإبصار).',cerebrum:'أكبر أجزاء الدماغ، مركز التفكير والذاكرة والحواس والحركة الإرادية، وينقسم إلى أربعة فصوص.',cerebellum:'يقع أسفل مؤخرة المخ ويتحكم في التوازن وتنسيق الحركات.',stem:'يصل الدماغ بالحبل الشوكي ويتحكم في الوظائف الحيوية كالتنفس ونبض القلب.'};
+const G={frontal:'cerebrum',parietal:'cerebrum',temporal:'cerebrum',occipital:'cerebrum'};
+const m=(q,o,a,e)=>({t:'mcq',q,o,a,e}),pk=(q,a,e)=>({t:'pick',q,a,e});
+/* ملاحظة: لم يصل ملف الأسئلة؛ هذه أسئلة بديلة مرتبطة بالدرس. استبدلها بأسئلة الملف داخل المصفوفة LV. */
+const LV=[
+{n:'اكتشف الدماغ',d:'تعرّف على التركيب التشريحي للدماغ وأقسامه الرئيسية.',b:'مستكشف الدماغ',ic:'🧭',q:[
+pk('اضغط على المخ في الرسم.','cerebrum',I.cerebrum),
+pk('اضغط على المخيخ في الرسم.','cerebellum',I.cerebellum),
+pk('اضغط على جذع الدماغ في الرسم.','stem',I.stem),
+{t:'drag',q:'اسحب كل اسم إلى مكانه على الرسم (أو اضغط الاسم ثم المكان).',ids:['cerebrum','cerebellum','stem']},
+m('تُسمّى الأغشية التي تغلّف الدماغ وتحميه:',['السحايا','الشرايين','العضلات','الأعصاب الشوكية'],0,'الدماغ محاط بثلاثة أغشية تسمى السحايا تحميه وتغذيه.'),
+m('كم عدد الأغشية السحائية التي تغلّف الدماغ؟',['غشاء واحد','غشاءان','ثلاثة أغشية','أربعة أغشية'],2,'للدماغ ثلاثة أغشية سحائية: الأم الجافية والعنكبوتية والأم الحنون.'),
+m('السائل الذي يحيط بالدماغ ويحميه من الصدمات هو:',['الدم','السائل المخي الشوكي','اللمف','العصارة الصفراوية'],1,'السائل المخي الشوكي يعمل كوسادة تمتص الصدمات.'),
+m('الطبقة الخارجية المتعرجة للمخ تسمى:',['القشرة المخية','النخاع المستطيل','الجسم الثفني','المخيخ'],0,'القشرة المخية هي الغلاف الخارجي المتعرج للمخ وفيها مراكز التفكير والإحساس.'),
+m('ينقسم المخ إلى:',['فصين أمامي وخلفي','نصفين كرويين أيمن وأيسر','ثلاثة أقسام متساوية','ستة أجزاء'],1,'يتكون المخ من نصفين كرويين أيمن وأيسر يربطهما الجسم الثفني.')]},
+{n:'مهمة الوظائف',d:'صِل كل وظيفة بالجزء المسؤول عنها في الدماغ.',b:'خبير الوظائف',ic:'⚙️',q:[
+{t:'match',q:'صِل كل وظيفة بالجزء المناسب: اضغط الوظيفة ثم الجزء.',opts:['المخ','المخيخ','جذع الدماغ'],oe:['المخ مركز التفكير والذاكرة والحواس والحركة الإرادية.','المخيخ ينسق الحركات الدقيقة ويحفظ توازن الجسم.','جذع الدماغ يتحكم في الوظائف الحيوية كالتنفس والنبض.'],items:[['التفكير',0],['الذاكرة',0],['استقبال الحواس',0],['الحركة الإرادية',0],['حفظ توازن الجسم',1],['تنسيق الحركات الدقيقة',1],['التنفس',2],['نبض القلب',2]]},
+m('أي جزء يتحكم في التنفس ونبض القلب دون تفكير منا؟',['المخ','المخيخ','جذع الدماغ','القشرة المخية'],2,'جذع الدماغ يتحكم في الأفعال اللاإرادية الحيوية.'),
+m('لاعب فقد توازنه وصار يترنح بعد إصابة. الجزء المتأثر غالبًا هو:',['المخيخ','الفص الجبهي','الفص القذالي','المخ كله'],0,'المخيخ مسؤول عن التوازن وتنسيق الحركة.'),
+m('أكبر أجزاء الدماغ حجمًا هو:',['المخيخ','جذع الدماغ','المخ','الحبل الشوكي'],2,'المخ يشغل معظم حجم الدماغ.')]},
+{n:'تحدي الفصوص الأربعة',d:'حدّد الفصوص الأربعة للمخ وربطها بوظائفها.',b:'سيد الفصوص',ic:'🧩',q:[
+pk('اضغط على الفص الجبهي.','frontal',I.frontal),
+pk('اضغط على الفص الجداري.','parietal',I.parietal),
+pk('اضغط على الفص الصدغي.','temporal',I.temporal),
+pk('اضغط على الفص القذالي.','occipital',I.occipital),
+{t:'drag',q:'سمِّ الفصوص: اسحب كل اسم إلى مكانه (أو اضغط الاسم ثم المكان).',ids:['frontal','parietal','temporal','occipital']},
+{t:'match',q:'صِل كل وظيفة بالفص المناسب.',opts:['الفص الجبهي','الفص الجداري','الفص الصدغي','الفص القذالي'],oe:[I.frontal,I.parietal,I.temporal,I.occipital],items:[['التخطيط واتخاذ القرار',0],['الإحساس باللمس والألم',1],['السمع وفهم اللغة',2],['الإبصار',3]]},
+m('أكمل: الفص ______ يقع في مؤخرة المخ ويعالج المعلومات البصرية.',['الجبهي','الجداري','الصدغي','القذالي'],3,I.occipital),
+m('أكمل: الفص ______ يقع في مقدمة المخ ويرتبط بالتخطيط واتخاذ القرار.',['الجبهي','الجداري','الصدغي','القذالي'],0,I.frontal),
+m('أكمل: الفص ______ يستقبل الإحساس من الجلد كاللمس والحرارة.',['القذالي','الصدغي','الجبهي','الجداري'],3,I.parietal)]},
+{n:'اختبر ذكاءك',d:'مواقف حياتية تجمع ما تعلمته: النوم والتركيز والإجهاد والوظائف.',b:'عبقري الدماغ',ic:'🏆',q:[
+m('سهرت قبل الامتحان ولم تنم، فصعب عليك التركيز والتذكر. التفسير العلمي الأرجح:',['النوم الكافي يساعد الدماغ على تثبيت الذاكرة واستعادة التركيز','النوم لا يؤثر في عمل الدماغ','الدماغ يتوقف تمامًا أثناء النوم','السهر يكبّر المخيخ'],0,'الدماغ يظل نشطًا أثناء النوم ويثبّت المعلومات، وقلة النوم تضعف التركيز والذاكرة.'),
+m('الإجهاد المزمن يؤثر في الدماغ بأنه:',['يحسّن الذاكرة دائمًا','يضعف التركيز والذاكرة ويؤثر في المزاج','يوقف التنفس','لا أثر له'],1,'التوتر المستمر يرهق الدماغ ويقلل التركيز والتذكر.'),
+m('أي سلوك يساعد الدماغ على التركيز أثناء المذاكرة؟',['السهر الدائم','تجاهل فترات الراحة','نوم كافٍ وفترات راحة قصيرة','الانشغال بعدة مهام معًا'],2,'النوم والراحة المنتظمة يدعمان الانتباه والتعلم.'),
+{t:'match',q:'صنّف كل وظيفة: حيوية أم معرفية؟',opts:['وظيفة حيوية','وظيفة معرفية'],oe:['الوظائف الحيوية تحفظ الحياة كالتنفس ونبض القلب.','الوظائف المعرفية مثل التفكير والتذكر وحل المشكلات.'],items:[['التنفس',0],['حل مسألة رياضية',1],['ضبط نبض القلب',0],['الحفظ والتذكر',1]]},
+m('ضربة في مؤخرة الرأس سببت ضعف الإبصار. الفص الأقرب تأثرًا:',['الجبهي','الجداري','الصدغي','القذالي'],3,I.occipital),
+m('تتعثر فتتحرك تلقائيًا لحفظ توازنك. أي جزء ينسق ذلك؟',['المخيخ','الفص الصدغي','الفص الجبهي','السحايا'],0,I.cerebellum),
+m('تحدٍّ نهائي: أي سلسلة تربط الجزء بوظيفته بشكل صحيح؟',['المخيخ ← التنفس، جذع الدماغ ← الإبصار','جذع الدماغ ← التنفس، المخيخ ← التوازن، الفص القذالي ← الإبصار','الفص الصدغي ← الإبصار، الفص القذالي ← السمع','الفص الجداري ← التخطيط، الفص الجبهي ← اللمس'],1,'جذع الدماغ للتنفس، والمخيخ للتوازن، والفص القذالي للإبصار.'),
+m('تحدٍّ نهائي: توقف جذع الدماغ عن العمل يؤدي إلى:',['فقدان الإبصار فقط','اختلال الوظائف الحيوية كالتنفس ونبض القلب','ضعف الذاكرة فقط','فقدان التوازن فقط'],1,'جذع الدماغ يتحكم في الوظائف الحيوية، وتوقفه يهدد الحياة.')]}
+];
+let L=0,Q=0,RES=[],cur={ok:0,t:0},S={},tm,mute=false,AC;
+const TOT=LV.reduce((a,l)=>a+l.q.length,0);
+function beep(ok){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();(ok?[660,880]:[200,150]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'sine':'sawtooth';o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+i*.12;o.start(t);o.stop(t+.14)})}catch(e){}}
+$('#mu').onclick=()=>{mute=!mute;$('#mu').textContent=mute?'🔇':'🔊'};
+const view=h=>{$('#main').innerHTML=h;window.scrollTo(0,0)};
+function upd(){const p=RES.reduce((a,r)=>a+(r?r.ok*10:0),0)+cur.ok*(L<LV.length&&!RES[L]?10:0);$('#pts').textContent='⭐ '+p;const pre=LV.slice(0,L).reduce((a,l)=>a+l.q.length,0);const d=pre+Q+(S.q&&S.left<=0&&Q<LV[L]?.q.length?1:0);$('#pb').style.width=Math.min(100,Math.round(d/TOT*100))+'%'}
+function brain(zs,act){let mk='';(zs||[]).forEach(z=>{const[x,y]=Z[z];mk+=`<g class="mk" data-z="${z}" transform="translate(${x} ${y})"><rect x="-40" y="-14" width="80" height="28" rx="14"/><text y="5">؟</text></g>`});
+return`<svg viewBox="0 0 400 300" class="brain${act?' act':''}" role="img" aria-label="رسم الدماغ"><defs><clipPath id="cp"><ellipse cx="200" cy="115" rx="170" ry="88"/></clipPath></defs>
+<ellipse data-r="cerebellum" cx="308" cy="216" rx="54" ry="30"/><path data-r="stem" d="M212,190C214,230 222,262 224,288L252,288C254,262 258,225 250,185Z"/>
+<g clip-path="url(#cp)"><polygon data-r="frontal" points="30,20 190,20 175,115 150,140 30,150"/><polygon data-r="parietal" points="190,20 290,20 285,110 175,115"/><polygon data-r="occipital" points="290,20 380,20 380,160 285,110"/><polygon data-r="temporal" points="30,150 150,140 175,115 285,110 380,160 380,215 30,215"/></g>
+<ellipse cx="200" cy="115" rx="170" ry="88" fill="none" stroke="var(--line)" stroke-width="2.5" pointer-events="none"/>
+<path class="sul" d="M190,28Q198,70 175,115M150,140Q220,125 285,110M290,24Q282,60 285,110M80,60Q110,45 140,62M230,150Q260,165 300,150"/>${mk}</svg>`}
+function start(){L=0;Q=0;RES=[];cur={ok:0,t:0};S={};upd();view(`<div class="card c"><div class="big">🧠</div><h1>رحلة داخل الدماغ</h1><p>Brain Challenge — أنت الآن مستكشف علمي في رحلة للوصول إلى مركز التحكم في الدماغ.<br>أربعة مستويات، 10 نقاط لكل إجابة صحيحة، والنجاح يتطلب 70% للانتقال.</p>${brain()}<button class="pri" id="go">ابدأ الرحلة</button></div>`);$('#go').onclick=intro}
+function intro(){Q=0;S={};cur={ok:0,t:0};upd();const l=LV[L];
+view(`<div class="card"><h2>المستوى ${L+1}: ${l.n}</h2><p>${l.d}</p>${L==0?`<p><b>استكشف أولًا:</b> اضغط على أجزاء الدماغ لتعرف وظيفة كل منها.</p>${brain(0,1)}<div class="info" id="inf">اضغط على أي جزء من الرسم.</div>`:''}<div class="c"><button class="pri" id="go">ابدأ التحدي</button></div></div>`);
+if(L==0)$('.brain').onclick=e=>{const r=e.target.closest('[data-r]');if(!r)return;$('#inf').innerHTML=`<b>${N[r.dataset.r]}</b>${G[r.dataset.r]?' (من المخ)':''}: ${I[r.dataset.r]}`};
+$('#go').onclick=startLevel}
+function startLevel(){Q=0;S={};cur={ok:0,t:0};showQ()}
+function fb(ok,t){const d=document.createElement('div');d.className='fb '+(ok?'ok':'bad');d.textContent=(ok?'✔ ':'✘ ')+t;$('#fb').append(d)}
+function res(ok,t){cur.t++;if(ok)cur.ok++;beep(ok);S.left--;fb(ok,t);if(S.left<=0)endQ();upd()}
+function endQ(){clearInterval(tm);S.locked=true;S.fin&&S.fin();const n=$('#nx');n.hidden=false;n.textContent=Q==LV[L].q.length-1?'عرض نتيجة المستوى':'السؤال التالي'}
+function showQ(){const q=LV[L].q[Q];const n=q.t=='match'?q.items.length:q.t=='drag'?q.ids.length:1;S={q,left:n,locked:false};
+const T=(q.t=='mcq'||q.t=='pick')?30:15+10*n;let body='';
+if(q.t=='mcq'){S.o=q.o.map((x,i)=>[x,i]).sort(()=>Math.random()-.5);body=S.o.map(([x,i])=>`<button class="opt" data-i="${i}">${x}</button>`).join('')}
+if(q.t=='pick')body=brain(0,1);
+if(q.t=='match')body=`<div class="mt"><div id="ml">${q.items.map((x,i)=>`<button data-i="${i}">${x[0]}</button>`).join('')}</div><div id="mr">${q.opts.map((x,j)=>`<button class="opt" data-j="${j}">${x}</button>`).join('')}</div></div>`;
+if(q.t=='drag'){S.ch=[...q.ids].sort(()=>Math.random()-.5);body=brain(q.ids,0)+`<div class="chips">${S.ch.map(c=>`<button class="chip" draggable="true" data-c="${c}">${N[c]}</button>`).join('')}</div>`}
+view(`<div class="card"><div class="meta"><span>${LV[L].n} · سؤال ${Q+1} من ${LV[L].q.length}</span><b id="tm">⏱ ${T}</b></div><h2>${q.q}</h2>${body}<div id="fb"></div><div class="c"><button id="nx" class="pri" hidden></button></div></div>`);
+$('#nx').onclick=()=>{Q++;Q<LV[L].q.length?showQ():result()};
+if(q.t=='mcq'){const bs=[...document.querySelectorAll('.opt')];const mark=()=>bs.forEach(b=>{b.disabled=true;if(+b.dataset.i==q.a)b.classList.add('ok')});
+bs.forEach(b=>b.onclick=()=>{if(S.locked)return;S.locked=true;const ok=+b.dataset.i==q.a;mark();if(!ok)b.classList.add('bad');res(ok,ok?'إجابة صحيحة! '+q.e:'الإجابة الصحيحة: '+q.o[q.a]+'. '+q.e)});
+S.to=()=>{mark();res(false,'انتهى الوقت. الإجابة الصحيحة: '+q.o[q.a]+'. '+q.e)}}
+if(q.t=='pick'){const hit=r=>r==q.a||G[r]==q.a;const show=()=>document.querySelectorAll('[data-r]').forEach(e=>{if(hit(e.dataset.r))e.classList.add('rok')});
+$('.brain').onclick=e=>{const r=e.target.closest('[data-r]');if(!r||S.locked)return;S.locked=true;const ok=hit(r.dataset.r);if(!ok)r.classList.add('rbad');show();res(ok,ok?'إجابة صحيحة! '+q.e:'ليس هذا الجزء ('+N[r.dataset.r]+'). '+q.e)};
+S.to=()=>{show();res(false,'انتهى الوقت. '+q.e)}}
+if(q.t=='match'){const done=[];let sel=null;
+$('#ml').onclick=e=>{const b=e.target.closest('button');if(!b||S.locked||done[b.dataset.i])return;sel=+b.dataset.i;[...$('#ml').children].forEach(x=>x.classList.toggle('sel',x==b))};
+$('#mr').onclick=e=>{const b=e.target.closest('button');if(!b||S.locked||sel==null)return;const j=+b.dataset.j,it=q.items[sel],ok=it[1]==j,el=$('#ml').children[sel];done[sel]=1;el.classList.remove('sel');el.classList.add(ok?'ok':'bad');el.disabled=true;sel=null;
+res(ok,ok?`«${it[0]}» ← ${q.opts[j]}. ${q.oe[j]}`:`«${it[0]}» تتبع: ${q.opts[it[1]]}. ${q.oe[it[1]]}`)};
+S.to=()=>q.items.forEach((it,i)=>{if(!done[i]){done[i]=1;res(false,`انتهى الوقت: «${it[0]}» تتبع ${q.opts[it[1]]}.`)}})}
+if(q.t=='drag'){const tried={},placed={};let sel=null;const svg=$('.brain');
+const fill=z=>{const g=svg.querySelector(`.mk[data-z="${z}"]`);g.classList.add('ok');g.querySelector('text').textContent=N[z]};
+const place=(c,z)=>{if(S.locked||!c||placed[z])return;const ok=c==z;if(ok){placed[z]=1;fill(z);const ch=document.querySelector(`.chip[data-c="${c}"]`);ch.disabled=true;ch.classList.add('ok')}
+if(!tried[c]){tried[c]=1;res(ok,ok?`«${N[c]}» في مكانه الصحيح. ${I[c]}`:`ليس هذا موضع «${N[c]}». ${N[c]}: ${I[c]}`)}else if(!ok)beep(false)};
+S.fin=()=>q.ids.forEach(z=>{if(!placed[z]){placed[z]=1;fill(z)}});
+S.to=()=>q.ids.forEach(c=>{if(!tried[c]){tried[c]=1;res(false,`انتهى الوقت: ${N[c]}: ${I[c]}`)}});
+document.querySelectorAll('.chip').forEach(b=>{b.ondragstart=e=>e.dataTransfer.setData('text/plain',b.dataset.c);b.onclick=()=>{if(S.locked)return;sel=b.dataset.c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',x==b))}});
+svg.ondragover=e=>e.preventDefault();svg.ondrop=e=>{e.preventDefault();const k=e.target.closest('.mk');k&&place(e.dataTransfer.getData('text/plain'),k.dataset.z)};
+svg.onclick=e=>{const k=e.target.closest('.mk');if(k&&sel)place(sel,k.dataset.z)}}
+let t=T;clearInterval(tm);tm=setInterval(()=>{t--;$('#tm').textContent='⏱ '+t;if(t<=0){clearInterval(tm);if(!S.locked){S.locked=true;S.to&&S.to()}}},1000);upd()}
+function result(){clearInterval(tm);const p=Math.round(cur.ok/cur.t*100),pass=p>=70;if(pass)RES[L]={ok:cur.ok,t:cur.t};S={};upd();const l=LV[L];
+view(`<div class="card c"><div class="big">${pass?l.ic:'🔁'}</div><h2>${pass?'أحسنت! اجتزت المستوى '+(L+1):'لم تصل بعد إلى نسبة 70%'}</h2><p>نتيجتك: ${cur.ok} من ${cur.t} (${p}%)</p>${pass?`<span class="badge">شارة «${l.b}»</span>`:'<p>راجع التفسيرات وأعد المحاولة؛ يلزم 70% على الأقل للانتقال إلى المستوى التالي.</p>'}<div><button class="pri" id="go">${pass?(L<LV.length-1?'المستوى التالي':'عرض النتيجة النهائية'):'أعد المستوى'}</button></div></div>`);
+$('#go').onclick=()=>{if(!pass)return startLevel();L++;L<LV.length?intro():final()}}
+function final(){L=LV.length;const ok=RES.reduce((a,r)=>a+r.ok,0),t=RES.reduce((a,r)=>a+r.t,0),p=Math.round(ok/t*100);upd();$('#pb').style.width='100%';
+const msg=p>=90?'أداء مبهر! أصبحت خبيرًا حقيقيًا في تركيب الدماغ ووظائفه.':p>=80?'عمل ممتاز! فهمك للدماغ قوي، وبقليل من المراجعة ستصل للقمة.':'أنهيت الرحلة بنجاح! راجع المعلومات التي أخطأت فيها وأعد اللعب لتحسّن نتيجتك.';
+view(`<div class="card c"><div class="big">🎓</div><h1>اكتملت الرحلة!</h1><div class="stats"><div><b>${ok*10}</b>مجموع النقاط</div><div><b>${ok}</b>إجابات صحيحة</div><div><b>${t-ok}</b>إجابات خاطئة</div><div><b>${p}%</b>نسبة النجاح</div></div><p>${LV.map(l=>`<span class="badge">${l.ic} ${l.b}</span>`).join('')}</p><p>${msg}</p><button class="pri" id="go">إعادة اللعب</button></div>`);$('#go').onclick=start}
+start();
+</script></body></html>
